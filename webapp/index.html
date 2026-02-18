@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="description" content="Voice-powered vegetable billing codes for retail stores">
+    <title>Vegetable Voice Code</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header>
+            <h1>🥬 Vegetable Code</h1>
+            <p class="subtitle">Voice to Short Code</p>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Result Display Card -->
+            <div id="result-card" class="card">
+                <div id="result-content">
+                    <div id="idle-state" class="state-content">
+                        <p class="instruction">Press microphone<br>to start</p>
+                    </div>
+
+                    <div id="listening-state" class="state-content hidden">
+                        <div class="pulse-ring"></div>
+                        <p class="status-text">Listening...</p>
+                    </div>
+
+                    <div id="processing-state" class="state-content hidden">
+                        <div class="spinner"></div>
+                        <p class="status-text">Processing...</p>
+                        <p id="recognized-text" class="recognized-text"></p>
+                    </div>
+
+                    <div id="success-state" class="state-content hidden">
+                        <p id="vegetable-name" class="vegetable-name"></p>
+                        <p id="short-code" class="short-code"></p>
+                        <p id="recognized-input" class="recognized-input"></p>
+                        <p id="confidence-score" class="confidence-score"></p>
+                    </div>
+
+                    <div id="multiple-state" class="state-content hidden">
+                        <p class="status-text">Select one:</p>
+                        <div id="options-list" class="options-list"></div>
+                    </div>
+
+                    <div id="error-state" class="state-content hidden">
+                        <p class="error-icon">❌</p>
+                        <p class="error-title">Not Found</p>
+                        <p id="error-text" class="error-text"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Microphone Button -->
+            <button id="mic-button" class="mic-button" aria-label="Start listening">
+                <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+            </button>
+
+            <p id="status-text" class="bottom-status">Tap to speak</p>
+        </main>
+
+        <!-- Browser Not Supported Warning -->
+        <div id="not-supported" class="not-supported hidden">
+            <h2>⚠️ Browser Not Supported</h2>
+            <p>Please use Chrome, Edge, or Samsung Internet browser for voice recognition.</p>
+        </div>
+
+        <!-- Install Banner (PWA) -->
+        <div id="install-banner" class="install-banner hidden">
+            <div class="install-content">
+                <p>📱 Install app for offline use</p>
+                <button id="install-button" class="install-btn">Install</button>
+                <button id="dismiss-install" class="dismiss-btn">×</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="vegetables.js"></script>
+    <script src="matcher.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
