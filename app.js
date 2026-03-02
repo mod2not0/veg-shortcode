@@ -56,9 +56,9 @@ class VegetableVoiceApp {
 
         // Initialize speech recognition
         this.recognition = new SpeechRecognition();
-        this.recognition.lang = 'en-IN'; // Indian English
+        this.recognition.lang = 'en-IN';
         this.recognition.interimResults = false;
-        this.recognition.maxAlternatives = 1;
+        this.recognition.maxAlternatives = 3;
         this.recognition.continuous = false;
 
         // Event handlers
@@ -68,12 +68,20 @@ class VegetableVoiceApp {
         };
 
         this.recognition.onresult = (event) => {
-            const transcript = event.results[0][0].transcript;
-            const confidence = event.results[0][0].confidence;
-            this.handleRecognitionResult(transcript, confidence);
+            // Try all alternatives for best match
+            const results = Array.from({ length: event.results[0].length }, (_, i) => ({
+                transcript: event.results[0][i].transcript,
+                confidence: event.results[0][i].confidence
+            }));
+            this.handleRecognitionResult(results[0].transcript, results[0].confidence);
         };
 
         this.recognition.onerror = (event) => {
+            // Ignore no-speech — it fires when mic times out silently
+            if (event.error === 'no-speech') {
+                this.showReady();
+                return;
+            }
             this.handleRecognitionError(event.error);
         };
 
@@ -202,7 +210,7 @@ class VegetableVoiceApp {
                 message = 'Microphone permission denied';
                 break;
             case 'network':
-                message = 'Network error - check connection';
+                message = 'Network error – the speech API needs internet. Check your connection and try again.';
                 break;
         }
 
