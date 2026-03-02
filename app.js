@@ -56,7 +56,7 @@ class VegetableVoiceApp {
 
         // Initialize speech recognition
         this.recognition = new SpeechRecognition();
-        this.recognition.lang = 'en-IN';
+        this.recognition.lang = 'en-US';
         this.recognition.interimResults = false;
         this.recognition.maxAlternatives = 3;
         this.recognition.continuous = false;
@@ -80,6 +80,12 @@ class VegetableVoiceApp {
             // Ignore no-speech — it fires when mic times out silently
             if (event.error === 'no-speech') {
                 this.showReady();
+                return;
+            }
+            // On network error, retry once with en-US if we were using another lang
+            if (event.error === 'network' && this.recognition.lang !== 'en-US') {
+                this.recognition.lang = 'en-US';
+                this.startListening();
                 return;
             }
             this.handleRecognitionError(event.error);
